@@ -1,26 +1,225 @@
 @import "tailwindcss";
 
+/* ============================================================================
+   DriveShare design tokens — Apple, light theme
+   Source of truth: CLAUDE_CODE_BUILD_PROMPT.md §3.1–§3.5
+   Light theme only. Tokens are architected so a dark theme could be added
+   later by redefining the raw values, but we ship light.
+   ============================================================================ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Surfaces — Apple's neutral stack */
+  --bg-base: #ffffff; /* page */
+  --bg-subtle: #f5f5f7; /* section bands, apple.com grey */
+  --bg-elevated: #ffffff; /* cards */
+  --bg-sunken: #fafafc; /* inset panels, table headers */
+  --bg-scrim: rgba(0, 0, 0, 0.32);
+
+  /* Text */
+  --text-primary: #1d1d1f; /* Apple near-black, never pure #000 */
+  --text-secondary: #6e6e73;
+  --text-tertiary: #86868b;
+  --text-on-accent: #ffffff;
+
+  /* Hairlines — Apple uses very light separators */
+  --separator: rgba(0, 0, 0, 0.08);
+  --separator-bold: rgba(0, 0, 0, 0.14);
+
+  /* Accent — single brand blue, system-blue derived */
+  --accent: #0071e3; /* apple.com CTA blue */
+  --accent-hover: #0077ed;
+  --accent-pressed: #006acb;
+  --accent-tint: #e8f1fd; /* 8% wash for selected rows/badges */
+
+  /* Semantic status — muted, iOS-derived, never neon */
+  --success: #1d8348;
+  --success-tint: #e7f4ec;
+  --warning: #b25e09;
+  --warning-tint: #fdf1e3;
+  --danger: #c4282c;
+  --danger-tint: #fcebec;
+  --info: #0071e3;
+  --info-tint: #e8f1fd;
+
+  /* Materials — vibrancy for sticky nav / sheets only */
+  --material-thick: rgba(255, 255, 255, 0.72);
+  --material-blur: saturate(180%) blur(20px);
+
+  /* Radii — continuous-corner feel */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 24px;
+  --r-pill: 980px;
+
+  /* Elevation — Apple shadows are wide, soft, low-opacity */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.03);
+  --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-3: 0 12px 40px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  /* Motion — Apple easing */
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --dur-fast: 180ms;
+  --dur-base: 280ms;
+  --dur-slow: 480ms;
 }
 
+/* ----------------------------------------------------------------------------
+   Tailwind v4 theme mapping — exposes the tokens above as utilities.
+   Color names are chosen so `bg-*`, `text-*`, `border-*`, `ring-*` read well.
+   ---------------------------------------------------------------------------- */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  /* Fonts. Inter is self-hosted via next/font as the cross-platform fallback;
+     the Apple system faces win on Apple hardware. */
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
+    var(--font-inter), "Inter", system-ui, sans-serif;
+
+  /* Surfaces → bg-canvas / bg-subtle / bg-elevated / bg-sunken */
+  --color-canvas: var(--bg-base);
+  --color-subtle: var(--bg-subtle);
+  --color-elevated: var(--bg-elevated);
+  --color-sunken: var(--bg-sunken);
+  --color-scrim: var(--bg-scrim);
+
+  /* Text → text-ink / text-ink-secondary / text-ink-tertiary / text-on-accent */
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-tertiary: var(--text-tertiary);
+  --color-on-accent: var(--text-on-accent);
+
+  /* Hairlines → border-separator / border-separator-bold */
+  --color-separator: var(--separator);
+  --color-separator-bold: var(--separator-bold);
+
+  /* Accent */
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-pressed: var(--accent-pressed);
+  --color-accent-tint: var(--accent-tint);
+
+  /* Semantic status + tints */
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-danger: var(--danger);
+  --color-danger-tint: var(--danger-tint);
+  --color-info: var(--info);
+  --color-info-tint: var(--info-tint);
+
+  /* Radii → rounded-sm / rounded-md / rounded-lg / rounded-xl / rounded-pill */
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --radius-xl: var(--r-xl);
+  --radius-pill: var(--r-pill);
+
+  /* Elevation → shadow-1 / shadow-2 / shadow-3 */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.03);
+  --shadow-2: 0 4px 16px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+  --shadow-3: 0 12px 40px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.04);
+
+  /* Easing → ease-apple-out / ease-apple-spring */
+  --ease-apple-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-apple-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ----------------------------------------------------------------------------
+   Base element defaults
+   ---------------------------------------------------------------------------- */
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 17px;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+
+/* Tabular numerals for every price, ledger amount, odometer, countdown */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+/* Apple type scale (§3.2). Headlines tighten tracking as size increases. */
+.text-display {
+  font-size: clamp(3rem, 6vw, 5rem);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.text-h1 {
+  font-size: 40px;
+  line-height: 1.1;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.text-h2 {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.text-h3 {
+  font-size: 20px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.text-body {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 400;
+}
+.text-body-compact {
+  font-size: 15px;
+  line-height: 1.45;
+  font-weight: 400;
+}
+.text-caption {
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 400;
+}
+.text-eyebrow {
+  font-size: 12px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Sticky-nav material (§3.4) */
+.material-thick {
+  background: var(--material-thick);
+  backdrop-filter: var(--material-blur);
+  -webkit-backdrop-filter: var(--material-blur);
+}
+
+/* Focus ring for inputs (§3.4): 3px accent-tint ring + accent border */
+.focus-ring:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-tint);
+}
+
+/* Reduced motion: replace transforms with opacity-only fades (§3.5) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,0 +1,43 @@
+# One-command local Postgres for DriveShare, as an alternative to free Neon.
+#   docker compose up -d
+# Then set in .env:
+#   DATABASE_URL=postgresql://driveshare:driveshare@localhost:5432/driveshare
+#
+# MinIO (S3-compatible object storage for inspection/KYC evidence) is included
+# but commented out until Phase 3 needs it.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: driveshare-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: driveshare
+      POSTGRES_PASSWORD: driveshare
+      POSTGRES_DB: driveshare
+    ports:
+      - "5432:5432"
+    volumes:
+      - driveshare_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U driveshare"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # minio:
+  #   image: minio/minio:latest
+  #   container_name: driveshare-minio
+  #   command: server /data --console-address ":9001"
+  #   environment:
+  #     MINIO_ROOT_USER: driveshare
+  #     MINIO_ROOT_PASSWORD: driveshare
+  #   ports:
+  #     - "9000:9000"
+  #     - "9001:9001"
+  #   volumes:
+  #     - driveshare_miniodata:/data
+
+volumes:
+  driveshare_pgdata:
+  # driveshare_miniodata:
